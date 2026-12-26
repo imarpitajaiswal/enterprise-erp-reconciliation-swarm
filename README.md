@@ -11,7 +11,7 @@ Local Agentic AI prototype: FastAPI, LangGraph, SQLAlchemy, Pinecone and Groq. D
 
 ## Run locally
 
-Create and activate a virtual environment, install requirements, copy .env.example to .env, and set your own Groq/Pinecone credentials and random ERP_DEMO_TOKEN (at least 32 characters). Use a populated Pinecone index containing only synthetic policy data, with compatible multilingual-e5-large vectors and metadata fields clearance_required, department and text.
+Create and activate a virtual environment, install requirements, copy .env.example to .env, and set your own Groq/Pinecone credentials and random ERP_DEMO_TOKEN (at least 32 characters). Optional overrides: GROQ_MODEL (default openai/gpt-oss-120b) and PINECONE_NAMESPACE. Use a populated Pinecone index containing only synthetic policy data, with compatible multilingual-e5-large vectors and metadata fields clearance_required, department and text.
 
 ```bash
 pip install -r requirements.txt
