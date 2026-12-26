@@ -9,3 +9,6 @@ sqlalchemy==2.0.31
 asyncpg==0.29.0
 aiosqlite==0.22.1
 greenlet==3.5.1
+pydantic-settings>=2.3,<3
+python-dotenv>=1,<2
+httpx>=0.27,<1
