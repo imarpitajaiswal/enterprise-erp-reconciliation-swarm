@@ -1,39 +1,28 @@
 # Enterprise ERP Reconciliation Swarm
 
-An **Agentic AI prototype** exploring invoice reconciliation and policy retrieval with LangGraph, FastAPI, Groq, Pinecone and SQLAlchemy. It demonstrates workflow design using simulated procurement data, not an integration with a live ERP system.
+Local Agentic AI prototype: FastAPI, LangGraph, SQLAlchemy, Pinecone and Groq. Demonstrates evidence collection for manual invoice review, not a live ERP integration.
 
 ## Implemented workflow
 
-- [Supervisor](app/agents/graph.py): model-based routing between ledger and compliance nodes, with in-memory checkpoints.
-- [Ledger node](app/agents/nodes.py): constructs a mock invoice record; it does not query the SQL database.
-- [Compliance node](app/agents/nodes.py): retrieves policy context using [Pinecone embeddings and metadata filters](app/vector/pinecone_store.py).
-- [Database schema](app/database.py): asynchronous SQLAlchemy invoice model and schema initialization.
-- [API](app/main.py): reconciliation and state-recovery endpoints.
+- Bounded supervisor routes to ledger lookup and policy retrieval exactly once, then summarizes evidence status.
+- Async SQLAlchemy lookup returns a real record from the configured database or explicitly reports missing evidence.
+- Pinecone retrieval is limited to a fixed L1 FINANCE/GLOBAL demo scope; Groq summarizes retrieved evidence.
+- All outcomes require manual review. No automated payment or approval.
 
 ## Run locally
 
-Use a virtual environment and synthetic documents only.
+Create and activate a virtual environment, install requirements, copy .env.example to .env, and set your own Groq/Pinecone credentials and random ERP_DEMO_TOKEN (at least 32 characters). Use a populated Pinecone index containing only synthetic policy data, with compatible multilingual-e5-large vectors and metadata fields clearance_required, department and text.
 
 ```bash
-python -m venv .venv
 pip install -r requirements.txt
+python -m scripts.seed_demo
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Activate the environment before installing dependencies. Copy .env.example to an ignored .env and set GROQ_API_KEY, PINECONE_API_KEY and a compatible populated PINECONE_INDEX_NAME. The default database is local SQLite. Start with:
+POST /api/v1/reconcile-invoice with header X-Demo-Token and JSON fields invoice_id (DEMO-001), clearance (L1), dept (FINANCE), raw_document_text (synthetic invoice). A missing invoice must not be considered verified.
 
-```bash
-uvicorn app.main:app --reload --port 8000
-python -m scripts.verify_swarm
-```
+## Limits
 
-Run the second command in another terminal. The script exercises API scenarios; its existence does not establish passing automated tests.
+Single shared local demo token is not multi-user RBAC. Checkpoints are process-local; recovery is explicitly unsupported. SQL lookup does not yet automatically compare extracted invoice amounts or vendors. Do not expose publicly or use confidential data. End-to-end external API testing is pending. The prior integration script has been replaced with a local smoke check.
 
-## Scope and limitations
-
-- Ledger validation is simulated. Actual SQL lookup and reconciliation logic remain to be implemented.
-- The API trusts caller-provided clearance and department; metadata filters are not authenticated authorization. Do not use confidential data or expose the API publicly.
-- Checkpoints are in memory, not durable across restarts. Human approval is not implemented.
-- Routing uses model text and needs structured validation, bounded execution and failure tests.
-- End-to-end runtime behavior has not been independently verified in this review.
-
-[GitHub profile](https://github.com/imarpitajaiswal) · [LinkedIn](https://www.linkedin.com/in/imarpitajaiswal/)
+[GitHub profile](https://github.com/imarpitajaiswal)
