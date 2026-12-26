@@ -14,7 +14,7 @@ class SecureVectorStoreManager:
         if clearance_level != "L1" or department != "FINANCE":
             raise ValueError("Unsupported demo scope")
         vector = await self.embeddings.aembed_query(query)
-        results = await asyncio.to_thread(self.index.query, vector=vector, top_k=top_k,
+        results = await asyncio.to_thread(self.index.query, vector=vector, top_k=top_k, namespace=settings.PINECONE_NAMESPACE,
             filter={"clearance_required": {"$eq": "L1"}, "department": {"$in": ["FINANCE", "GLOBAL"]}},
             include_metadata=True)
         return "\n\n".join(m.get("metadata", {}).get("text", "") for m in results.get("matches", []))
